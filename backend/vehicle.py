@@ -4,6 +4,7 @@ import os
 import time
 import struct
 import uuid
+from pathlib import Path
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import ec, padding
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -14,6 +15,8 @@ HOST = '127.0.0.1'
 PORT = 65432
 CHALLENGE_SIZE = 32
 MAX_MESSAGE_SIZE = 65536
+BASE_DIR = Path(__file__).resolve().parent.parent
+KEYS_DIR = BASE_DIR / "keys"
 
 def send_message(conn, data):
     conn.sendall(struct.pack("!I", len(data)) + data)
@@ -81,12 +84,12 @@ def make_server_ecdh_context(server_challenge, vehicle_challenge, vehicle_ecdh_p
 
 def load_keys():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    with open("vehicle_private.pem", "rb") as key_file:
+    with open(KEYS_DIR / "vehicle_private.pem", "rb") as key_file:
         vehicle_private_key = serialization.load_pem_private_key(
             key_file.read(),
             password=None,
         )
-    with open("edge_server_public.pem", "rb") as key_file:
+    with open(KEYS_DIR / "edge_server_public.pem", "rb") as key_file:
         server_public_key = serialization.load_pem_public_key(
             key_file.read()
         )

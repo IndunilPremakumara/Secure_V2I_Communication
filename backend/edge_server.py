@@ -4,6 +4,7 @@ import os
 import struct
 import time
 import threading
+from pathlib import Path
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import ec, padding
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -17,6 +18,8 @@ RSA_SIGNATURE_SIZE = 256
 MAX_MESSAGE_SIZE = 65536
 REPLAY_DB_FILE = "used_message_ids.json"
 replay_db_lock = threading.Lock()
+BASE_DIR = Path(__file__).resolve().parent.parent
+KEYS_DIR = BASE_DIR / "keys"
 
 def send_message(conn, data):
     conn.sendall(struct.pack("!I", len(data)) + data)
@@ -108,12 +111,12 @@ def record_message_id_once(message_id):
 
 def load_keys():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    with open("edge_server_private.pem", "rb") as key_file:
+    with open(KEYS_DIR / "edge_server_private.pem", "rb") as key_file:
         server_private_key = serialization.load_pem_private_key(
             key_file.read(),
             password=None,
         )
-    with open("vehicle_public.pem", "rb") as key_file:
+    with open(KEYS_DIR / "vehicle_public.pem", "rb") as key_file:
         vehicle_public_key = serialization.load_pem_public_key(
             key_file.read()
         )

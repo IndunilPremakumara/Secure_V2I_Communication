@@ -1,2 +1,37 @@
-Secure_V2I_Communication/walkthrough.md
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.egg-info/
 
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Runtime files
+*.log
+api_server.out.log
+api_server.err.log
+backend/used_message_ids.json
+Secure_V2I_Communication/used_message_ids.json
+
+# Generated demo keys
+keys/*.pem
+Secure_V2I_Communication/*.pem
+
+# Local environment files
+.env
+.env.*
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local notes
+Secure_V2I_Communication/walkthrough.md
