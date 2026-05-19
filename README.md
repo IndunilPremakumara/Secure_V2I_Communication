@@ -1,17 +1,24 @@
 # Secure V2I Communication
 
-Secure V2I Communication is a Python proof of concept for secure vehicle-to-infrastructure messaging. It demonstrates mutual authentication, authenticated ephemeral ECDH key agreement, AES-GCM encrypted telemetry, RSA-PSS signatures, replay protection, and a small web dashboard for testing the protocol.
+Secure V2I Communication is a Python proof of concept for secure vehicle-to-infrastructure messaging. It demonstrates mutual authentication, authenticated ephemeral ECDH key agreement, AES-GCM encrypted telemetry, RSA-PSS signatures, replay protection, and a React web dashboard for testing and visualising the protocol.
 
 ## Project Structure
 
 ```text
 Secure_V2I_Communication/
 |-- backend/
-|   |-- api_server.py          # Flask API and static UI server
+|   |-- api_server.py          # Flask REST API (port 5000)
 |   |-- edge_server.py         # Threaded TCP edge server
 |   |-- vehicle.py             # Vehicle client simulator
 |   |-- keys_setup.py          # RSA key generation
 |   `-- used_message_ids.json  # Replay protection state
+|-- frontend/                  # React + Vite dashboard (port 5173)
+|   |-- src/
+|   |   |-- components/        # React components
+|   |   |-- App.jsx
+|   |   `-- index.css
+|   |-- package.json
+|   `-- vite.config.js
 |-- keys/
 |   |-- edge_server_private.pem
 |   |-- edge_server_public.pem
@@ -19,11 +26,6 @@ Secure_V2I_Communication/
 |   `-- vehicle_public.pem
 |-- tests/
 |   `-- test_system.py
-|-- UI/
-|   |-- index.html
-|   |-- script.js
-|   |-- styles.css
-|   `-- README.md
 |-- requirements.txt
 |-- start_dashboard.py
 |-- start_dashboard.bat
@@ -32,64 +34,92 @@ Secure_V2I_Communication/
 
 ## Requirements
 
+### Python (Backend)
+
 - Python 3.10 or newer
 - `cryptography`
 - `Flask`
 - `Flask-Cors`
 
-Install dependencies from the project root:
+Install Python dependencies from the project root:
 
 ```powershell
-cd C:\Users\Hp\Desktop\Secure_V2I_Communication
 python -m pip install -r requirements.txt
+```
+
+### Node.js (Frontend)
+
+- Node.js 18 or newer
+- npm
+
+Install frontend dependencies:
+
+```powershell
+cd frontend
+npm install
 ```
 
 ## Run the Web Dashboard
 
-Generate keys if needed:
+> **The dashboard requires two servers running at the same time:**
+> - Flask API backend on port **5000**
+> - React/Vite frontend on port **5173**
+
+### Step 1 — Generate RSA keys (first time only)
 
 ```powershell
 python backend\keys_setup.py
 ```
 
-Start the Flask backend and frontend server:
+### Step 2 — Start the Flask API backend
+
+Open a terminal and run:
 
 ```powershell
 python backend\api_server.py
 ```
 
-Open:
+The API will be available at `http://127.0.0.1:5000`.
+
+### Step 3 — Start the React frontend
+
+Open a **second terminal** and run:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+### Step 4 — Open the dashboard
 
 ```text
-http://127.0.0.1:5000
+http://localhost:5173
 ```
 
 Then go to **Testing & Logs** and click **Run Full System Test**.
 
+---
+
 The dashboard shows:
 
-- **Protocol Diagram**: explanation-only animation of the intended protocol flow.
-- **Testing & Logs**: real backend execution, edge server logs, vehicle logs, real protocol status, and telemetry.
+- **Project Details**: overview of cryptographic mechanisms used.
+- **Protocol Diagram**: interactive step-by-step animation of all 4 security stages (TCP handshake → Mutual Auth → ECDH Key Agreement → AES-GCM Telemetry).
+- **Folder Structure**: live project file tree.
+- **Testing & Logs**: real backend execution, edge server logs, vehicle logs, and received telemetry.
 
-You can also start the dashboard with:
-
-```powershell
-python start_dashboard.py
-```
-
-## Run Manually
+## Run Manually (without the dashboard)
 
 Start the edge server in one terminal:
 
 ```powershell
-cd C:\Users\Hp\Desktop\Secure_V2I_Communication\backend
+cd backend
 python edge_server.py
 ```
 
 Run the vehicle client in another terminal:
 
 ```powershell
-cd C:\Users\Hp\Desktop\Secure_V2I_Communication\backend
+cd backend
 python vehicle.py
 ```
 
@@ -98,7 +128,7 @@ python vehicle.py
 Start the edge server once, then run several vehicle clients:
 
 ```powershell
-cd C:\Users\Hp\Desktop\Secure_V2I_Communication\backend
+cd backend
 1..5 | ForEach-Object { Start-Process python -ArgumentList "vehicle.py" }
 ```
 
